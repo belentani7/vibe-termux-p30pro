@@ -1,0 +1,22 @@
+{
+  "provider": {
+    "openrouter": {
+      "npm": "@openrouter/ai-sdk-provider",
+      "options": {
+        "apiKey": "{env:OPENROUTER_API_KEY}"
+      },
+      "models": {
+        "qwen/qwen3-coder:free": {},
+        "deepseek/deepseek-chat-v3-0324:free": {},
+        "google/gemini-2.0-flash-exp:free": {},
+        "meta-llama/llama-3.1-8b-instruct:free": {},
+        "microsoft/phi-3-mini-128k-instruct:free": {},
+        "qwen/qwen2.5-coder-32b-instruct:free": {},
+        "nousresearch/hermes-3-llama-3.1-8b:free": {}
+      }
+    }
+  },
+  "theme": "dark",
+  "autoCompact": true,
+  "showTokens": false
+}

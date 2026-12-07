@@ -1,0 +1,188 @@
+#!/bin/bash
+# Vibe Coding Launcher — optimizado para Termux en móvil (Huawei P30 Pro)
+# Versión mejorada con selector de proyectos, git clone, y más
+
+set -euo pipefail
+
+PROJECTS_DIR="${HOME}/proyectos"
+mkdir -p "${PROJECTS_DIR}"
+
+log() { printf '\033[1;32m[✓]\033[0m %s\n' "$*"; }
+err() { printf '\033[1;31m[✗]\033[0m %s\n' "$*" >&2; }
+
+show_banner() {
+    clear
+    cat << 'BANNER'
+=========================================
+ VIBE CODING — Huawei P30 Pro (Android 10)
+=========================================
+ Agentes IA:
+  1) OpenCode    OpenRouter free (qwen3-coder, deepseek, gemini)
+  2) Kilo Code   OpenRouter free (qwen3-coder)
+  3) Gemini CLI  Google free tier (login OAuth)
+  4) Aider       Groq free (Llama 3.3 70B) / OpenRouter
+  5) Claude Code Anthropic (requiere API key)
+  6) tmux        Sesión persistente (scroll táctil)
+  7) Status      Ver claves, versiones, proyectos
+  8) Proyectos   Crear/abrir/clonar repositorios
+  9) Herramientas Health check, sync, update, logs
+  0) Salir a shell
+=========================================
+BANNER
+}
+
+check_key() {
+    local key="$1"
+    local var="${!key:-}"
+    if [[ -n "${var}" ]]; then
+        echo "OK ${key}=${var:0:8}..."
+    else
+        echo "NO ${key}: no configurada"
+    fi
+}
+
+project_selector() {
+    while true; do
+        clear
+        echo "=== GESTOR DE PROYECTOS ==="
+        echo "Directorio: ${PROJECTS_DIR}"
+        echo ""
+        local projects=()
+        local i=1
+        for dir in "${PROJECTS_DIR}"/*/; do
+            [[ -d "${dir}" ]] || continue
+            local name="$(basename "${dir}")"
+            local git_status=""
+            if [[ -d "${dir}/.git" ]]; then
+                cd "${dir}"
+                if ! git diff --quiet 2>/dev/null || ! git diff --cached --quiet 2>/dev/null; then
+                    git_status=" (modificado)"
+                fi
+                cd - >/dev/null
+            fi
+            echo "  ${i}) ${name}${git_status}"
+            projects+=("${name}")
+            ((i++))
+        done
+        if [[ ${#projects[@]} -eq 0 ]]; then
+            echo "  (sin proyectos aún)"
+        fi
+        echo ""
+        echo "  n) Nuevo proyecto (carpeta vacía)"
+        echo "  c) Clonar desde GitHub (git clone)"
+        echo "  g) Clonar gist (git clone gist.github.com/...)"
+        echo "  b) Volver al menú principal"
+        echo ""
+        read -p "Elige [1-${#projects[@]}, n, c, g, b]: " choice
+        case "${choice}" in
+            b) return ;;
+            n)
+                read -p "Nombre del proyecto: " pname
+                [[ -z "${pname}" ]] && continue
+                mkdir -p "${PROJECTS_DIR}/${pname}"
+                cd "${PROJECTS_DIR}/${pname}"
+                git init -q
+                echo "# ${pname}" > README.md
+                log "Proyecto '${pname}' creado en ${PROJECTS_DIR}/${pname}"
+                read -p "¿Abrir con agente? (1=opencode, 2=kilo, 3=gemini, 4=aider, Enter=no): " agent
+                case "${agent}" in
+                    1) opencode ;;
+                    2) kilo ;;
+                    3) gemini ;;
+                    4) set -a; source ~/.aider.env 2>/dev/null; set +a; aider ;;
+                esac
+                ;;
+            c)
+                read -p "URL del repo GitHub (https://github.com/user/repo): " url
+                [[ -z "${url}" ]] && continue
+                local name="$(basename "${url}" .git)"
+                if git clone "${url}" "${PROJECTS_DIR}/${name}"; then
+                    log "Clonado: ${name}"
+                    cd "${PROJECTS_DIR}/${name}"
+                    read -p "¿Abrir con agente? (1-4, Enter=no): " agent
+                    case "${agent}" in
+                        1) opencode ;;
+                        2) kilo ;;
+                        3) gemini ;;
+                        4) set -a; source ~/.aider.env 2>/dev/null; set +a; aider ;;
+                    esac
+                else
+                    err "Error clonando"
+                    sleep 2
+                fi
+                ;;
+            g)
+                read -p "Gist ID o URL (ej: abc123 o https://gist.github.com/abc123): " gist
+                [[ -z "${gist}" ]] && continue
+                gist="${gist##*/}"
+                local name="gist-${gist}"
+                if git clone "https://gist.github.com/${gist}.git" "${PROJECTS_DIR}/${name}"; then
+                    log "Gist clonado: ${name}"
+                    cd "${PROJECTS_DIR}/${name}"
+                else
+                    err "Error clonando gist"
+                    sleep 2
+                fi
+                ;;
+            [1-9]*)
+                local idx=$((choice - 1))
+                if [[ ${idx} -ge 0 && ${idx} -lt ${#projects[@]} ]]; then
+                    cd "${PROJECTS_DIR}/${projects[idx]}"
+                    return 0
+                fi
+                ;;
+        esac
+    done
+}
+
+launch_agent() {
+    local agent="$1"
+    case "${agent}" in
+        opencode)
+            if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
+                err "OPENROUTER_API_KEY no exportada. Configura en tools > 9"
+                sleep 2
+            else
+                opencode
+            fi
+            ;;
+        kilo)
+            if [[ -z "${OPENROUTER_API_KEY:-}" ]]; then
+                err "OPENROUTER_API_KEY no exportada."
+                sleep 2
+            else
+                kilo
+            fi
+            ;;
+        gemini) gemini ;;
+        aider)
+            if [[ -f ~/.aider.env ]]; then
+                set -a; source ~/.aider.env; set +a
+                aider
+            else
+                err "Crea ~/.aider.env primero (tools > 9)"
+                sleep 2
+            fi
+            ;;
+        claude) claude ;;
+        tmux) tmux new -A -s vibe ;;
+    esac
+}
+
+while true; do
+    show_banner
+    read -p "Elige opción [0-9]: " opt
+    case "${opt}" in
+        1) launch_agent opencode ;;
+        2) launch_agent kilo ;;
+        3) launch_agent gemini ;;
+        4) launch_agent aider ;;
+        5) launch_agent claude ;;
+        6) launch_agent tmux ;;
+        7) status_screen ;;
+        8) project_selector ;;
+        9) tools_menu ;;
+        0) exit 0 ;;
+        *) echo "Opción inválida"; sleep 1 ;;
+    esac
+done

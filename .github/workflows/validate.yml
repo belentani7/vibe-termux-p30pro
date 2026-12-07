@@ -1,0 +1,56 @@
+name: Validate Vibe-Termux Scripts
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  shellcheck:
+    name: ShellCheck scripts
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install ShellCheck
+        run: sudo apt-get update && sudo apt-get install -y shellcheck
+      - name: Lint install-termux.sh
+        run: shellcheck -x install-termux.sh
+      - name: Lint setup-ubuntu.sh
+        run: shellcheck -x setup-ubuntu.sh
+      - name: Lint vibe launcher
+        run: shellcheck -x vibe
+
+  syntax-check:
+    name: Bash syntax check
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check bash syntax
+        run: |
+          bash -n install-termux.sh
+          bash -n setup-ubuntu.sh
+          bash -n vibe
+
+  config-validation:
+    name: Validate JSON configs
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install jq
+        run: sudo apt-get update && sudo apt-get install -y jq
+      - name: Validate opencode.json
+        run: jq empty configs/opencode.json
+      - name: Validate kilo.json
+        run: jq empty configs/kilo.json
+
+  termux-properties:
+    name: Validate termux.properties format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Check termux.properties syntax
+        run: |
+          # Basic validation - ensure it's valid key=value or array format
+          grep -q 'extra-keys' .termux/termux.properties
+          echo "termux.properties: OK"

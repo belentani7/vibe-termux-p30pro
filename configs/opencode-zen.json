@@ -1,0 +1,23 @@
+{
+  "provider": {
+    "opencode": {
+      "npm": "@opencode-ai/zen-provider",
+      "options": {
+        "apiKey": "{env:OPENCODE_ZEN_KEY}"
+      },
+      "models": {
+        "zen:big-pickle": {},
+        "zen:mimo": {},
+        "zen:nemotron": {},
+        "zen:qwen2.5-coder-32b": {},
+        "zen:deepseek-coder-v2": {},
+        "zen:llama-3.1-405b": {},
+        "zen:mistral-large-2": {},
+        "zen:command-r-plus": {},
+        "zen:yi-large": {}
+      }
+    }
+  },
+  "theme": "dark",
+  "autoCompact": true
+}

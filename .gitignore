@@ -1,0 +1,35 @@
+# Vibe-Termux P30 Pro — .gitignore
+
+# Claves y secretos (NUNCA commitear)
+*.env
+*.env.local
+*.env.*.local
+.aider.env
+*.pem
+*.key
+
+# Configuraciones locales con claves
+.config/opencode/opencode.json.local
+.config/kilo/kilo.json.local
+
+# Logs y caches
+*.log
+npm-debug.log*
+.cache/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# Termux/Ubuntu runtime
+*.pid
+*.sock
+
+# Node modules (si se usa npm local)
+node_modules/

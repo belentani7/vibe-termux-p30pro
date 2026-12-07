@@ -1,0 +1,11 @@
+{
+  "model": "openrouter/qwen/qwen3-coder:free",
+  "provider": {
+    "openrouter": {
+      "apiKey": "{env:OPENROUTER_API_KEY}"
+    }
+  },
+  "temperature": 0.3,
+  "maxTokens": 8192,
+  "autoApprove": false
+}
