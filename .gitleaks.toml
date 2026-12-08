@@ -1,0 +1,29 @@
+﻿# .gitleaks.toml â€” PadrÃ£o de SeguranÃ§a NOIACORE / PVC-U (Ecossistema BELENTANI)
+title = "BELENTANI NOIACORE PVC-U Security Gate"
+
+[extend]
+useDefault = true
+
+[[rules]]
+id = "deepseek-api-key"
+description = "Clave de API DeepSeek (sk- + 32 hex)"
+regex = '''\bsk-[a-f0-9]{32}\b'''
+keywords = ["sk-"]
+
+[[rules]]
+id = "vercel-token"
+description = "Token de autenticaciÃ³n Vercel"
+regex = '''\bvercel_[a-zA-Z0-9]{20,}\b'''
+keywords = ["vercel_"]
+
+[[allowlists]]
+description = "Identificadores pÃºblicos de localStorage de la aplicaciÃ³n (no son credenciales)"
+regexTarget = "secret"
+regexes = [
+  '''^belentani-gems-v1$''',
+  '''^belentani\.omega\.v2$''',
+  '''^belentani-judas-ritual-v1$''',
+  '''^belentani-cv-studio:cv:v[0-9]+$''',
+  '''^manosabiertas\.ruta\.v1$'''
+]
+
