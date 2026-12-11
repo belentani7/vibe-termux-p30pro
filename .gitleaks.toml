@@ -1,4 +1,4 @@
-﻿# .gitleaks.toml â€” PadrÃ£o de SeguranÃ§a NOIACORE / PVC-U (Ecossistema BELENTANI)
+# .gitleaks.toml â€” PadrÃ£o de SeguranÃ§a NOIACORE / PVC-U (Ecossistema BELENTANI)
 title = "BELENTANI NOIACORE PVC-U Security Gate"
 
 [extend]

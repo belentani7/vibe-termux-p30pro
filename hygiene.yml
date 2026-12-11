@@ -1,4 +1,6 @@
-﻿# hygiene.yml â€” EstÃ¡ndar de higiene de repositorio (NOIACORE / PVC-U)
+# hygiene.yml — Estándar de higiene de repositorio (NOIACORE / PVC-U)
+# Copiar a la raíz de cada repositorio como hygiene.yml
+
 version: 1
 standard: NOIACORE / PVC-U
 
@@ -11,6 +13,10 @@ branch_protection:
     - main
     - production
   require_passing_ci_cd: true
+  products:
+    - nexus-os
+    - heyduck
+    - fazluiz3d-ecosystem
 
 code_quality:
   refactor_single_file_html_js: true
@@ -38,10 +44,9 @@ security:
 
 documentation:
   language_hierarchy:
-    - PortuguÃªs
-    - EspaÃ±ol
+    - Português
+    - Español
     - English
-    - CatalÃ 
+    - Català
 
 cursor_rules_path: .cursor/rules/hygiene.mdc
-
