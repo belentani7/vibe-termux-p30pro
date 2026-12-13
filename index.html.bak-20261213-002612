@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Vibe-Termux P30 Pro — entorno de vibe coding</title>
+<meta name="description" content="Entorno de desarrollo asistido por IA para Huawei P30 Pro con Termux y Ubuntu proot: OpenCode, Kilo Code, Gemini CLI, Aider y Claude Code sobre gateways gratuitos." />
+<meta name="theme-color" content="#0a0810" />
+<meta name="color-scheme" content="dark" />
+<style>
+  :root{
+    --bg:#0a0810;
+    --panel:#12101c;
+    --ink:#ece9f7;
+    --dim:#a49bc0;
+    --faint:#6e668a;
+    --line:#241f38;
+    --violet:#a78bfa;
+    --lime:#c6f24e;
+    --mono:"Cascadia Mono",Consolas,"Courier New",monospace;
+    --sans:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{
+    background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;
+    -webkit-font-smoothing:antialiased;
+    background-image:radial-gradient(80% 50% at 50% 0%,rgba(167,139,250,.16),transparent 70%);
+  }
+  a{color:inherit}
+  .skip{position:absolute;left:-9999px;top:0;background:var(--lime);color:#0a0810;padding:.6rem 1rem;z-index:100}
+  .skip:focus{left:1rem;top:1rem}
+  :focus-visible{outline:2px solid var(--lime);outline-offset:3px}
+  .shell{max-width:1060px;margin:0 auto;padding:0 clamp(18px,4vw,42px)}
+
+  .top{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+  .top .mark{font-family:var(--mono);font-size:.72rem;letter-spacing:.16em;color:var(--lime)}
+  .top .mark::before{content:"~/";color:var(--faint)}
+  .top nav{display:flex;gap:clamp(10px,2vw,22px);font-size:.78rem;color:var(--dim)}
+  .top nav a{text-decoration:none}
+  .top nav a:hover{color:var(--lime)}
+
+  .hero{padding:clamp(40px,7vw,80px) 0 clamp(26px,4vw,42px);display:grid;grid-template-columns:minmax(0,1.2fr) 220px;gap:clamp(22px,5vw,56px);align-items:end}
+  .hero .kicker{font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--violet);margin-bottom:14px}
+  .hero h1{font-size:clamp(2.2rem,6vw,4.4rem);line-height:.96;letter-spacing:-.035em;font-weight:800;max-width:13ch}
+  .hero h1 em{font-style:normal;color:var(--lime)}
+  .hero p{margin-top:18px;color:var(--dim);max-width:48ch;font-size:.98rem}
+  .hero .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:22px;list-style:none}
+  .hero .tags li{font-family:var(--mono);font-size:.6rem;letter-spacing:.1em;text-transform:uppercase;color:var(--lime);border:1px solid rgba(198,242,78,.35);padding:.28rem .55rem;border-radius:3px}
+
+  /* phone */
+  .phone{justify-self:center;width:200px;aspect-ratio:9/19;border:2px solid var(--line);border-radius:26px;background:linear-gradient(180deg,#151226,#0c0a14);padding:10px;box-shadow:0 0 60px -20px rgba(167,139,250,.5);position:relative}
+  .phone::before{content:"";position:absolute;top:6px;left:50%;transform:translateX(-50%);width:44px;height:4px;border-radius:2px;background:var(--line)}
+  .phone .screen{height:100%;border-radius:18px;border:1px solid var(--line);background:#08060f;padding:14px 10px;font-family:var(--mono);font-size:.56rem;line-height:1.9;color:var(--dim);overflow:hidden}
+  .phone .screen b{color:var(--lime);font-weight:400}
+  .phone .screen i{color:var(--violet);font-style:normal}
+  .phone .screen .cur{color:var(--lime)}
+  @media (max-width:800px){.phone{display:none}.hero{grid-template-columns:1fr}}
+
+  section{padding:clamp(24px,4vw,40px) 0}
+  h2{font-family:var(--mono);font-size:.64rem;letter-spacing:.2em;text-transform:uppercase;color:var(--dim);font-weight:400;border-top:1px solid var(--line);padding-top:12px;margin-bottom:16px}
+  h2 b{color:var(--lime);font-weight:400}
+
+  .steps{list-style:none;display:grid;gap:10px;counter-reset:st}
+  .steps li{counter-increment:st;display:grid;grid-template-columns:2.4rem minmax(0,1fr);gap:14px;align-items:start;border:1px solid var(--line);background:var(--panel);padding:14px 16px}
+  .steps li::before{content:counter(st,decimal-leading-zero);font-family:var(--mono);font-size:.72rem;color:var(--violet);padding-top:2px}
+  .steps strong{display:block;font-size:.92rem}
+  .steps span{display:block;color:var(--dim);font-size:.84rem;margin-top:2px}
+  .steps code{display:block;margin-top:8px;font-family:var(--mono);font-size:.72rem;color:var(--lime);background:#08060f;border:1px solid var(--line);padding:8px 10px;overflow-x:auto;white-space:pre}
+
+  .gw{width:100%;border-collapse:collapse;font-size:.84rem}
+  .gw th{text-align:left;font-family:var(--mono);font-size:.58rem;letter-spacing:.12em;text-transform:uppercase;color:var(--faint);font-weight:400;padding:7px 10px 7px 0;border-bottom:1px solid var(--violet);white-space:nowrap}
+  .gw td{padding:9px 10px 9px 0;border-bottom:1px solid var(--line);vertical-align:top;color:var(--dim)}
+  .gw td:first-child{font-family:var(--mono);font-size:.8rem;color:var(--ink);white-space:nowrap}
+  .gw td:nth-child(3){font-family:var(--mono);font-size:.74rem;color:var(--lime);white-space:nowrap}
+
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:10px}
+  .cards a{border:1px solid var(--line);background:var(--panel);padding:13px 15px;text-decoration:none;transition:border-color .18s ease}
+  .cards a:hover,.cards a:focus-visible{border-color:var(--lime)}
+  .cards code{display:block;font-family:var(--mono);font-size:.75rem;color:var(--lime)}
+  .cards span{display:block;color:var(--dim);font-size:.77rem;margin-top:4px}
+
+  .note{border:1px solid var(--line);border-left:3px solid var(--lime);background:var(--panel);padding:14px 16px;color:var(--dim);font-size:.86rem}
+  .note strong{color:var(--ink);font-weight:600}
+
+  footer{border-top:1px solid var(--line);padding:18px 0 32px;font-size:.74rem;color:var(--faint);display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px 20px}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<a class="skip" href="#instalacion">Ir a la instalación</a>
+
+<div class="top shell">
+  <span class="mark">vibe-termux</span>
+  <nav aria-label="Principal">
+    <a href="#instalacion">Instalación</a>
+    <a href="#gateways">Gateways</a>
+    <a href="#archivos">Archivos</a>
+    <a href="../06_laboratorio/index.html">Laboratorio</a>
+  </nav>
+</div>
+
+<main class="shell">
+  <header class="hero">
+    <div>
+      <p class="kicker">Huawei P30 Pro · Android 10</p>
+      <h1 id="titulo">Un entorno de agentes <em>en el bolsillo</em>.</h1>
+      <p>Termux más Ubuntu por proot, con OpenCode, Kilo Code, Gemini CLI, Aider y Claude Code instalados y configurados contra gateways de modelos gratuitos. Un comando y queda listo.</p>
+      <ul class="tags" aria-label="Componentes">
+        <li>Termux</li><li>Ubuntu proot</li><li>OpenCode</li><li>Kilo Code</li><li>Gemini CLI</li><li>Aider</li><li>Ollama</li>
+      </ul>
+    </div>
+    <div class="phone" aria-hidden="true">
+      <div class="screen">
+        <div><i>~</i> <b>vibe</b></div>
+        <div>1 opencode</div>
+        <div>2 kilo</div>
+        <div>3 gemini</div>
+        <div>4 aider</div>
+        <div>5 ollama</div>
+        <div class="cur">$ _</div>
+      </div>
+    </div>
+  </header>
+
+  <section id="instalacion" aria-labelledby="inst-titulo">
+    <h2 id="inst-titulo"><b>01</b> · Instalación</h2>
+    <ol class="steps">
+      <li>
+        <div>
+          <strong>Instala Termux desde F-Droid</strong>
+          <span>La versión de Play Store está desactualizada y rompe los paquetes.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Ejecuta el instalador</strong>
+          <span>Descarga y prepara Ubuntu, las CLI y la configuración.</span>
+          <code>curl -fsSL https://raw.githubusercontent.com/belentani7/vibe-termux-p30pro/main/install-termux.sh | bash</code>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Cierra y reabre Termux</strong>
+          <span>Al volver entrarás directamente en Ubuntu.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Añade tus claves</strong>
+          <span>En <code>~/.aider.env</code> y exportando <code>OPENROUTER_API_KEY</code>. Las claves no se versionan.</span>
+        </div>
+      </li>
+      <li>
+        <div>
+          <strong>Lanza el menú</strong>
+          <span>El script <code>vibe</code> abre el selector de agentes.</span>
+          <code>vibe</code>
+        </div>
+      </li>
+    </ol>
+  </section>
+
+  <section id="gateways" aria-labelledby="gw-titulo">
+    <h2 id="gw-titulo"><b>02</b> · Gateways gratuitos</h2>
+    <table class="gw">
+      <thead><tr><th scope="col">Gateway</th><th scope="col">Modelos destacados</th><th scope="col">Límite free</th></tr></thead>
+      <tbody>
+        <tr><td>OpenRouter</td><td>qwen3-coder, deepseek-v3, gemini-2.0-flash, llama-3.1-8b, phi-3-mini</td><td>50/día · 20/min</td></tr>
+        <tr><td>Groq</td><td>Llama 3.3 70B, Mixtral, Gemma2</td><td>1.000/día</td></tr>
+        <tr><td>Google Gemini</td><td>Gemini 1.5 Flash · 2.0</td><td>free tier</td></tr>
+        <tr><td>OpenCode Zen</td><td>9 modelos (Big Pickle, MiMo, Nemotron…)</td><td>sin coste</td></tr>
+        <tr><td>Ollama (local)</td><td>qwen2.5-coder:1.5b, deepseek-coder:1.3b</td><td>ilimitado</td></tr>
+      </tbody>
+    </table>
+    <p style="margin-top:10px;color:var(--faint);font-size:.78rem">Los límites son los que documenta el proyecto y pueden cambiar en el proveedor. La clave se obtiene en el panel de cada gateway; este repositorio no incluye ninguna.</p>
+  </section>
+
+  <section id="archivos" aria-labelledby="ar-titulo">
+    <h2 id="ar-titulo"><b>03</b> · Archivos del repositorio</h2>
+    <div class="cards">
+      <a href="install-termux.sh"><code>install-termux.sh</code><span>Instalador de un solo comando.</span></a>
+      <a href="setup-ubuntu.sh"><code>setup-ubuntu.sh</code><span>Preparación de la jaula Ubuntu.</span></a>
+      <a href="health-check.sh"><code>health-check.sh</code><span>Comprobación del entorno.</span></a>
+      <a href="sync-projects.sh"><code>sync-projects.sh</code><span>Sincronización de proyectos.</span></a>
+      <a href="vibe"><code>vibe</code><span>Selector de agentes.</span></a>
+      <a href="configs/aider.env.example"><code>configs/aider.env.example</code><span>Variables de Aider, sin valores.</span></a>
+      <a href="configs/opencode.json"><code>configs/opencode.json</code><span>Configuración base de OpenCode.</span></a>
+      <a href="configs/opencode-zen.json"><code>configs/opencode-zen.json</code><span>Perfil OpenCode Zen.</span></a>
+      <a href="configs/opencode-ollama.json"><code>configs/opencode-ollama.json</code><span>Perfil Ollama local.</span></a>
+      <a href="configs/kilo.json"><code>configs/kilo.json</code><span>Configuración de Kilo Code.</span></a>
+      <a href=".termux/termux.properties"><code>.termux/termux.properties</code><span>Ajustes de la terminal.</span></a>
+      <a href="README.md"><code>README.md</code><span>Guía completa.</span></a>
+    </div>
+    <div class="note" style="margin-top:14px">
+      <strong>Seguridad:</strong> las claves se añaden en el dispositivo, nunca en el repositorio. Los archivos <code>.env.example</code> documentan qué variable hace falta, no su valor.
+    </div>
+  </section>
+</main>
+
+<footer class="shell">
+  <span>© 2026 Pedro Marcos Santos Belentani</span>
+  <span>Vibe-Termux · P30 Pro</span>
+</footer>
+</body>
+</html>
