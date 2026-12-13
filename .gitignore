@@ -1,4 +1,4 @@
-# Vibe-Termux P30 Pro — .gitignore
+# Vibe-Termux P30 Pro â€” .gitignore
 
 # Claves y secretos (NUNCA commitear)
 *.env
@@ -34,7 +34,7 @@ Thumbs.db
 # Node modules (si se usa npm local)
 node_modules/
 
-# === AÃ±adido por mejora automÃ¡tica NOIACORE ===
+# === AÃƒÂ±adido por mejora automÃƒÂ¡tica NOIACORE ===
 # === OS ===
 .DS_Store
 ._*
@@ -132,4 +132,10 @@ secrets.json
 *.log
 npm-debug.log*
 yarn-integrity
-
+# === Higiene NOIACORE (2026-12-13) ===
+*.bak-*
+*.backup-*
+.env
+.env.*
+!.env.example
+!.env.sample
