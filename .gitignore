@@ -1,0 +1,7 @@
+.env*
+node_modules/
+*.secret
+__pycache__/
+dist/
+.DS_Store
+Thumbs.db
