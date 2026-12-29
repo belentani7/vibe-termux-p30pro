@@ -1,0 +1,11 @@
+{
+  "name": "Vibe Termux P30pro",
+  "short_name": "VibeTermuxP3",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "lang": "es",
+  "icons": []
+}
