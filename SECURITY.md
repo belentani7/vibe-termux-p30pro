@@ -1,29 +1,41 @@
-# Security Policy
+# Security policy
 
 ## Supported versions
 
-The default branch of this repository receives security fixes.
+Only the code on the default branch of this repository receives security
+fixes. Historical commits, forks and copies hosted elsewhere are unsupported
+and unauthorised.
 
 ## Reporting a vulnerability
 
-Please do **not** report security vulnerabilities through public GitHub issues.
+Do not open a public issue. Use GitHub private vulnerability reporting:
 
-Use GitHub's private vulnerability reporting for this repository:
+    Security -> Advisories -> Report a vulnerability
 
-https://github.com/belentani7/vibe-termux-p30pro/security/advisories/new
+Include the affected file or endpoint, a reproduction, the impact you believe
+it has, and any proof of concept. Encrypt or redact real customer data.
 
-Include:
+You can expect an acknowledgement within 72 hours and a remediation plan
+within 10 working days for confirmed issues.
 
-- a description of the vulnerability and its impact,
-- steps to reproduce or a proof of concept,
-- affected files, versions, or commits,
-- any suggested mitigation.
+## Scope
 
-You will receive an acknowledgement as soon as possible and updates while the
-report is investigated.
+In scope: authentication and authorisation flaws, injection, server-side
+request forgery, secrets exposure, broken access control, unsafe deserialisation,
+dependency vulnerabilities reachable from production code, and privacy defects
+that expose end-user data.
 
-## Secrets
+Out of scope: automated scanner output without a working proof of concept,
+missing security headers on non-production deployments, social engineering, and
+denial of service through volumetric traffic.
 
-Never commit credentials, API keys, tokens, or private keys. If a secret is
-accidentally committed, revoke and rotate it immediately; removing the file
-from the latest commit is not enough because it remains in Git history.
+## Commitment
+
+No legal action will be taken against researchers who act in good faith, stay
+within the scope above, avoid privacy violations and data destruction, and give
+reasonable time to fix the issue before any disclosure.
+
+## Disclosure
+
+Confirmed vulnerabilities are documented in the repository advisory and, where
+relevant, in CHANGELOG.md. Credit is given unless anonymity is requested.
